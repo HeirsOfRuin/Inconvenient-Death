@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4ecdf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1822" media="(prefers-color-scheme: dark)">
+<title>A Most Inconvenient Death</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- Title screen -->
+  <section id="title" class="screen">
+    <div class="title-card">
+      <p class="eyebrow">A Regency mystery in one night</p>
+      <h1>A Most Inconvenient Death</h1>
+      <p class="ornament" aria-hidden="true">&#10086;</p>
+      <p class="blurb">Mayfair, 1813. A viscount lies dead at the foot of the library ladder, and you have until dawn to find out why.</p>
+      <p class="small">About 15 minutes. Listen, then tap a choice. Sound up, or headphones in.</p>
+      <div class="title-buttons">
+        <button id="btn-continue" class="primary" hidden>Continue your night</button>
+        <button id="btn-begin" class="primary">Begin</button>
+      </div>
+      <div class="voice-row" id="title-voice-row">
+        <label for="title-voice">Voice</label>
+        <select id="title-voice"></select>
+        <button id="btn-test" class="quiet">Test</button>
+      </div>
+      <p id="title-note" class="note" hidden></p>
+      <p id="title-endings" class="small endings-found" hidden></p>
+    </div>
+  </section>
+
+  <!-- Play screen -->
+  <section id="play" class="screen" hidden>
+    <header class="bar">
+      <span id="part" class="part"></span>
+      <button id="btn-settings" class="icon" aria-label="Settings">&#9881;</button>
+    </header>
+
+    <div id="listening" class="listening" aria-hidden="true">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span id="listening-who"></span>
+    </div>
+
+    <article id="lines" class="lines" aria-live="polite"></article>
+
+    <div id="ending" class="ending" hidden>
+      <p class="ending-label">Ending</p>
+      <p id="ending-name" class="ending-name"></p>
+      <p id="ending-count" class="small"></p>
+    </div>
+
+    <nav id="choices" class="choices" hidden></nav>
+
+    <footer class="controls" id="controls">
+      <button id="btn-replay" class="ctl"><span aria-hidden="true">&#8634;</span> Replay</button>
+      <button id="btn-pause" class="ctl"><span aria-hidden="true" id="pause-icon">&#10074;&#10074;</span> <span id="pause-label">Pause</span></button>
+      <button id="btn-skip" class="ctl">Skip <span aria-hidden="true">&#8677;</span></button>
+    </footer>
+  </section>
+
+  <!-- Settings -->
+  <div id="settings" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="settings-h">
+    <div class="sheet-card">
+      <h2 id="settings-h">Settings</h2>
+      <div class="field">
+        <label for="set-voice">Voice</label>
+        <select id="set-voice"></select>
+      </div>
+      <div class="field">
+        <label for="set-rate">Speed <span id="rate-out"></span></label>
+        <input type="range" id="set-rate" min="0.75" max="1.25" step="0.05">
+      </div>
+      <label class="check"><input type="checkbox" id="set-text"> Show the words on screen</label>
+      <label class="check"><input type="checkbox" id="set-read"> Read it myself (no voice)</label>
+      <p id="set-note" class="note" hidden></p>
+      <div class="sheet-buttons">
+        <button id="btn-restart" class="quiet">Start the night again</button>
+        <button id="btn-close" class="primary">Done</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="story.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

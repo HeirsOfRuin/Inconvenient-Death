@@ -1,0 +1,16 @@
+{
+  "name": "inconvenient-death",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Most Inconvenient Death: a 15-minute Regency audio mystery for the phone browser.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "walk": "node tools/walk.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "check": "node tools/walk.mjs && node tools/build.mjs && node tools/smoke.mjs",
+    "itch": "npm run check && sh tools/make-itch-zip.sh dist release/inconvenient-death-itch.zip"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
