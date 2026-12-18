@@ -10,7 +10,9 @@ const E = require('../src/engine.js');
 
 const WPM = 150; // average speaking rate the plan uses
 const RATE = 0.95; // the game's default speed setting
-const MIN_MIN = 13, MAX_MIN = 17; // target per play, at the default speed, without the notebook
+const MIN_MIN = 13, MAX_MIN = 17;
+// Seconds a player spends in each mini game beyond its spoken lines (tapping, listening).
+const GAME_SECONDS = { look: 15, count: 12, order: 15, timing: 20 }; // target per play, at the default speed, without the notebook
 
 const problems = [];
 const seenScenes = new Set();
@@ -18,10 +20,21 @@ const endings = {};
 const plays = []; // {minutes, notebook, ending, choices}
 
 function sceneWords(state) {
-  return E.lines(STORY, state).reduce((n, l) => n + E.words(E.spoken(STORY, l.text)), 0);
+  let n = E.lines(STORY, state).reduce((n, l) => n + E.words(E.spoken(STORY, l.text)), 0);
+  const g = STORY.scenes[state.scene].game;
+  if (g) {
+    if (!GAME_SECONDS[g.type]) problems.push('Unknown game type ' + g.type);
+    n += (GAME_SECONDS[g.type] / 60) * WPM * RATE; // game time, counted as words-equivalent
+    // Words spoken inside the game
+    if (g.type === 'look') n += g.items.slice(0, g.picks).reduce((m, it) => m + E.words(it.line[1]), 0);
+    if (g.type === 'order') n += E.words(g.pieces.join(' ')) + E.words(g.whole[1]);
+    if (g.type === 'timing') n += g.need * E.words(g.hit[1]) + E.words(g.miss[1]);
+  }
+  return n;
 }
 
-function walk(state, words, taps, visited, notebook, guard = 0) {
+function walk(state, words, taps, visited, notebook, guard = 0, games = 0) {
+  if (STORY.scenes[state.scene].game) games++;
   if (guard > 60) { problems.push('Path too long at ' + state.scene); return; }
   seenScenes.add(state.scene);
   const lines = E.lines(STORY, state);
@@ -35,7 +48,7 @@ function walk(state, words, taps, visited, notebook, guard = 0) {
   if (ending) {
     endings[ending.id] = (endings[ending.id] || 0) + 1;
     const minutes = words / (WPM * RATE);
-    plays.push({ minutes, notebook, ending: ending.id, taps, flags: state.flags });
+    plays.push({ minutes, notebook, ending: ending.id, taps, flags: state.flags, games });
     return;
   }
   const opts = E.choices(STORY, state);
@@ -45,8 +58,8 @@ function walk(state, words, taps, visited, notebook, guard = 0) {
     if (visited.includes(c.to) && !['night', 'accuse'].includes(c.to)) continue;
     let next;
     try { next = E.choose(STORY, state, c); } catch (e) { problems.push(`${state.scene} -> ${c.to}: ${e.message}`); continue; }
-    const counts = !c.auto && !(STORY.scenes[state.scene].next && !STORY.scenes[state.scene].hub);
-    walk(next, words, taps + (counts ? 1 : 0), visited.concat(next.scene), notebook || c.to === 'notebook', guard + 1);
+    const counts = !c.auto && !c.game && !(STORY.scenes[state.scene].next && !STORY.scenes[state.scene].hub);
+    walk(next, words, taps + (counts ? 1 : 0), visited.concat(next.scene), notebook || c.to === 'notebook', guard + 1, games);
   }
 }
 
@@ -63,6 +76,7 @@ for (const e of STORY.endings) if (!endings[e.id]) problems.push('Ending never r
 const setF = new Set(), readF = new Set();
 for (const s of Object.values(STORY.scenes)) {
   (s.sets || []).forEach((f) => setF.add(f));
+  if (s.game) (s.game.winSets || []).forEach((f) => setF.add(f));
   (s.lines || []).forEach((l) => { if (l[2]) [...(l[2].if || []), ...(l[2].not || [])].forEach((f) => readF.add(f)); });
   (s.choices || []).forEach((c) => [...(c.if || []), ...(c.not || [])].forEach((f) => readF.add(f)));
   (s.branch || []).forEach((b) => (b.if || []).forEach((f) => readF.add(f)));
@@ -93,6 +107,8 @@ for (const e of STORY.endings) {
 const taps = plain.map((p) => p.taps);
 console.log('Choices per play (no notebook):', Math.min(...taps), 'to', Math.max(...taps));
 const totalWords = Object.values(STORY.scenes).flatMap((s) => s.lines || (s.hub ? s.hub.linesByCount.flat() : [])).reduce((n, l) => n + E.words(l[1]), 0);
+const games = plain.map((p) => p.games);
+console.log('Mini games per play (no notebook):', Math.min(...games), 'to', Math.max(...games));
 console.log('Words written in total:', totalWords);
 
 const s = stats(plain);

@@ -63,6 +63,12 @@
   function choices(story, state) {
     const scene = story.scenes[state.scene];
     if (scene.ending) return [{ label: 'Play again', restart: true }];
+    if (scene.game) {
+      // Not buttons: the page runs the game, then takes the win or loss path.
+      const out = [{ label: 'game won', to: scene.next, game: true, win: true, sets: scene.game.winSets || [] }];
+      if (scene.game.winSets) out.push({ label: 'game lost', to: scene.next, game: true, win: false, sets: [] });
+      return out;
+    }
     if (scene.hub) {
       return scene.hub.pool
         .filter((id) => !state.done.includes(id))
@@ -79,6 +85,11 @@
 
   function choose(story, state, choice) {
     if (choice.restart) return newState(story);
+    if (choice.sets && choice.sets.length) {
+      const flags = { ...state.flags };
+      choice.sets.forEach((f) => (flags[f] = true));
+      state = { ...state, flags };
+    }
     return enter(story, state, choice.to);
   }
 

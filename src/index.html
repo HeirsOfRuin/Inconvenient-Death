@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f4ecdf" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d1822" media="(prefers-color-scheme: dark)">
 <title>A Most Inconvenient Death</title>
-<meta name="claude:search" content="A short Regency murder mystery told aloud by the phone's voice. The player listens to each scene at a Mayfair dinner party, then taps buttons to question suspects and search rooms before dawn, and finally names the killer. Parchment-coloured pages with character names in colour, like an interactive audiobook or a choose-your-own-adventure.">
+<meta name="claude:search" content="A short Regency murder mystery told aloud by a recorded cast, one voice per character. The player listens to each scene at a Mayfair dinner party, taps buttons to question suspects and search rooms before dawn, solves small puzzles (searching the body, counting a clock's strokes, piecing a torn note together, saving a paper from the fire), and finally names the killer. Parchment-coloured pages with character names in colour, like an interactive audiobook or a choose-your-own-adventure.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
       <h1>A Most Inconvenient Death</h1>
       <p class="ornament" aria-hidden="true">&#10086;</p>
       <p class="blurb">Mayfair, 1813. A viscount lies dead at the foot of the library ladder, and you have until dawn to find out why.</p>
-      <p class="small">About 15 minutes. Listen, then tap a choice. Sound up, or headphones in.</p>
+      <p class="small">About 15 minutes. Listen, tap a choice, and solve a few small puzzles along the way. Sound up, or headphones in.</p>
       <div class="title-buttons">
         <button id="btn-continue" class="primary" hidden>Continue your night</button>
         <button id="btn-begin" class="primary">Begin</button>
@@ -48,6 +48,8 @@
     </div>
 
     <article id="lines" class="lines" aria-live="polite"></article>
+
+    <section id="game" class="game" hidden aria-live="polite"></section>
 
     <div id="ending" class="ending" hidden>
       <p class="ending-label">Ending</p>
@@ -88,6 +90,7 @@
 </main>
 <script src="story.js"></script>
 <script src="engine.js"></script>
+<script src="audio-manifest.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -33,3 +33,13 @@ Measured by `tools/walk.mjs`: 46,080 complete plays; 13.1 to 14.9 minutes withou
 - **Names respelled for the voice only** (Fairleigh as Fairlee, Rowe as Roe); the screen keeps the real spelling.
 - **One self-contained HTML file**, no service worker, so the itch upload and an emailed copy behave the same.
 - **Phone only.** No desktop version is planned; it runs in a desktop browser but is not designed for one.
+
+## Version 2: the cast and the puzzles (Dec 18)
+
+Josh asked for a voice actor per character and mini games, not just choices.
+
+- **Voices.** Piper, free and offline. Hugging Face (where most Piper voices live) is blocked from the build machine, so the cast comes from Piper's GitHub release v0.0.2: the narrator is en-gb southern_english_female, Captain Hartley is en-gb alan, and everyone else is a speaker from en-us libritts (904 voices) run with British espeak phonemes (`en-gb-x-rp`) so vowels and names come out British. Speakers were picked by measured pitch and pace, not by ear. Pace is slowed to roughly audiobook speed (150 to 170 words a minute). One mp3 per line, 40 kbps mono.
+- **Pronunciation.** The recordings use their own spellings, separate from the phone voice's `sayAs`: Honoria is spelled Honnoria (espeak drops the H otherwise), and Mr., Mrs. and Dr. become Mister, Missus and Doctor.
+- **Playback.** One audio element reused for every line, first played inside the Begin tap, so phones keep allowing it. Pause keeps the place within a line. Speed applies as playback rate. A line whose file fails uses the phone voice; a blocked play pauses so the next tap continues. In phone-voice mode the Begin tap plays a silent file so the clock knocks can sound later.
+- **Puzzles.** Each is tied to a clue the follow-up already gave. Fair play is kept: the clue (flags K1 or K3) is set on entering the scene, so losing changes only a line of reaction (`counted`, `draft_whole`). Look closely is on every play; the other three sit on follow-up A of three inquiries, so most plays get two or three. Puzzles work in reading mode (the knocks show as a pulsing circle).
+- **Length.** The walker adds 12 to 20 seconds of play per puzzle. Without the notebook, plays run 14 to 17 minutes.

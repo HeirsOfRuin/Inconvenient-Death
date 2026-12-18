@@ -17,6 +17,7 @@
 (function (root) {
   const STORY = {
     title: 'A Most Inconvenient Death',
+    testLine: 'Good evening, Miss Ashdown. Lady Fairleigh is expecting you.',
     start: 'opening',
     speakers: {
       narrator: { name: '', pitch: 1.0, rate: 1.0 },
@@ -76,6 +77,33 @@
           ['narrator', 'Dr. Rowe pushes through, kneels, and shakes his head.'],
           ['rowe', 'He is gone. A fall from the ladder, by the look of it. And the watch stopped when he struck the floor. Twenty minutes to twelve.'],
           ['gideon', 'Eleven forty? Then I was at cards with all of you. Poor Edmund. He never could hold his port.'],
+        ],
+        next: 'body_look',
+        auto: true,
+      },
+      body_look: {
+        lines: [
+          ['narrator', 'Before anyone thinks to send you away, you take one long, careful look at the room. You have time to notice three things.'],
+        ],
+        game: {
+          type: 'look',
+          title: 'Look closely',
+          help: 'Tap three things to look at.',
+          picks: 3,
+          items: [
+            { id: 'watch', label: 'The pocket watch', line: ['narrator', 'The watch lies open beside his hand. The glass is cracked across, and the hands stand at twenty minutes to twelve.'] },
+            { id: 'rail', label: 'The iron rail', line: ['narrator', 'A dark smear on the iron rail of the library steps, about as high as a man\u2019s head would be if he fell backwards.'] },
+            { id: 'ladder', label: 'The ladder', line: ['narrator', 'The ladder stands square against the shelves, quite undisturbed. Odd, for a ladder a man has just fallen from.'] },
+            { id: 'hands', label: 'His hands', line: ['narrator', 'His fingers are stained with ink. Lord Varley was writing something tonight.'] },
+            { id: 'book', label: 'The book on the floor', line: ['narrator', 'A volume of sermons lies on the carpet, its spine cracked. Lord Varley did not seem a man for sermons.'] },
+            { id: 'candle', label: 'The candle', line: ['narrator', 'The candle on the reading table has burned low. Whoever lit it came into this room some while ago.'] },
+          ],
+        },
+        next: 'body2',
+        auto: true,
+      },
+      body2: {
+        lines: [
           ['narrator', 'For a moment nobody moves. Then everyone talks at once, and the footmen bring candles, and somebody\u2019s aunt faints very gracefully onto a sofa.'],
           ['narrator', 'Your godmother takes your hands in hers. Hers are trembling.'],
           ['honoria', 'My dear, at first light I must send to Bow Street. The magistrates will come, and by noon every scandal sheet in London will say a man died in my house. If this was no accident, I would rather know it before they do. You see what others miss. Will you look, tonight, quietly?'],
@@ -120,7 +148,25 @@
         sets: ['K1', 'K1_lady'],
         lines: [
           ['you', 'What did you hear tonight, through that wall?'],
-          ['honoria', 'Hear? Nothing of note. Only a thud, as though a footman had dropped the coal scuttle. I remember it because the hall clock was striking eleven at that very moment. I thought, how clumsy, at this hour.'],
+          ['honoria', 'Hear? Nothing of note. Only a thud, as though a footman had dropped the coal scuttle. And the hall clock was striking at that very moment. I counted the strokes without meaning to. One does.'],
+          ['honoria', 'Like this. Listen.'],
+          ['narrator', 'She raps her knuckle on the desk, once for every stroke she heard. Count them.'],
+        ],
+        game: {
+          type: 'count',
+          title: 'Count the strokes',
+          help: 'How many times did she knock?',
+          count: 11,
+          options: [9, 10, 11, 12],
+          winSets: ['counted'],
+        },
+        next: 'lady_a2',
+        auto: true,
+      },
+      lady_a2: {
+        lines: [
+          ['honoria', 'Eleven. Exactly so. I thought, how clumsy, at this hour.', { if: ['counted'] }],
+          ['honoria', 'No, my dear. Eleven. I am quite certain of it. I thought, how clumsy, at this hour.', { not: ['counted'] }],
           ['narrator', 'Eleven. Not twenty minutes to midnight. You write it down: something struck the library floor as the clock struck eleven. And at eleven, if the Captain is to be believed, Lord Varley had not yet been missed by anyone.'],
         ],
         next: 'night',
@@ -279,8 +325,22 @@
       cloak_a: {
         sets: ['K3', 'K3_note'],
         lines: [
-          ['narrator', 'In the inside pocket, folded small, is a note in Lord Varley\u2019s own heavy hand. You read it by the candle.'],
-          ['varley', 'G. The drafts on my bank are forged. Monday, my solicitor.'],
+          ['narrator', 'In the inside pocket are four scraps of paper in Lord Varley\u2019s own heavy hand. He tore the note up, then seems to have thought better of throwing it away. You lay the pieces out under the candle.'],
+        ],
+        game: {
+          type: 'order',
+          title: 'Piece the note together',
+          help: 'Tap the scraps in the order the note reads.',
+          speaker: 'varley',
+          pieces: ['G.', 'The drafts on my bank', 'are forged.', 'Monday, my solicitor.'],
+          whole: ['varley', 'G. The drafts on my bank are forged. Monday, my solicitor.'],
+          wrong: ['narrator', 'That piece does not fit there.'],
+        },
+        next: 'cloak_a2',
+        auto: true,
+      },
+      cloak_a2: {
+        lines: [
           ['narrator', 'Forged. And on Monday, his solicitor. G. Not many people at this party begin with G. You slip the note into your own pocket.'],
         ],
         next: 'night',
@@ -313,8 +373,27 @@
       draw_a: {
         sets: ['K3', 'K3_draft'],
         lines: [
-          ['narrator', 'You kneel at the grate with the poker. Among the ashes is a curl of paper that did not quite burn.'],
-          ['narrator', 'A bank draft on Lord Varley\u2019s bank, for three hundred pounds, payable to Mr. Gideon Varley. The signature says Varley, but the hand is not his. Too careful. Too neat. Someone tried very hard to copy it.'],
+          ['narrator', 'You kneel at the grate with the fire tongs. Among the ashes is a curl of paper that did not quite burn, and the embers under it are still glowing. Every time the glow flares, the paper curls a little more.'],
+          ['narrator', 'Lift it when the embers die down, three times, and you may get it out whole.'],
+        ],
+        game: {
+          type: 'timing',
+          title: 'Save the paper from the fire',
+          help: 'Tap Lift while the embers are dark. Three good lifts.',
+          need: 3,
+          tries: 6,
+          winSets: ['draft_whole'],
+          hit: ['narrator', 'Gently.'],
+          miss: ['narrator', 'The ember flares, and a corner crumbles.'],
+        },
+        next: 'draw_a2',
+        auto: true,
+      },
+      draw_a2: {
+        lines: [
+          ['narrator', 'You lay it on the hearth, whole. A bank draft on Lord Varley\u2019s bank, for three hundred pounds, payable to Mr. Gideon Varley.', { if: ['draft_whole'] }],
+          ['narrator', 'Half of it is gone to ash, but enough is left. A bank draft on Lord Varley\u2019s bank, for three hundred pounds, payable to Mr. G. Varley.', { not: ['draft_whole'] }],
+          ['narrator', 'The signature says Varley, but the hand is not his. Too careful. Too neat. Someone tried very hard to copy it.'],
           ['narrator', 'And someone tried very hard to burn it.'],
         ],
         next: 'night',
