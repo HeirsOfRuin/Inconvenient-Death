@@ -67,6 +67,8 @@
       // Not buttons: the page runs the game, then takes the win or loss path.
       const out = [{ label: 'game won', to: scene.next, game: true, win: true, sets: scene.game.winSets || [] }];
       if (scene.game.winSets) out.push({ label: 'game lost', to: scene.next, game: true, win: false, sets: [] });
+      // Things you might notice in a look game: one path per thing that sets a flag (the page adds what was picked).
+      (scene.game.items || []).filter((it) => it.sets).forEach((it) => out.push({ label: 'noticed ' + it.id, to: scene.next, game: true, win: true, variant: true, sets: it.sets.slice() }));
       return out;
     }
     if (scene.hub) {

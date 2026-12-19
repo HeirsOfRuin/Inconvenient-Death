@@ -99,6 +99,14 @@ def main():
     keep = {it['file'] for it in items} | {'knocks.mp3', 'silence.mp3'}
     for f in os.listdir(OUT):
         if f.endswith('.mp3') and f not in keep: os.remove(os.path.join(OUT, f))
+    # Real listening time per line, for the path walker (tools/walk.mjs).
+    durs = {}
+    for it in items:
+        out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
+                              os.path.join(OUT, it['file'])], capture_output=True, text=True, check=True).stdout
+        durs[it['key']] = round(float(out), 2)
+    with open(os.path.join(ROOT, 'tools', 'line-seconds.json'), 'w') as fh:
+        json.dump(durs, fh, ensure_ascii=False, indent=0)
     manifest = {it['key']: it['file'] for it in items}
     with open(os.path.join(ROOT, 'src', 'audio-manifest.js'), 'w') as fh:
         fh.write('/* Made by tools/render_voices.py: which recording plays each line. */\n')

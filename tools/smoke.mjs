@@ -81,19 +81,19 @@ async function waitFor(fn, what, ms = 4000) {
 }
 const buttons = (d) => [...d.querySelectorAll('#choices button')];
 async function pick(d, text) {
-  const b = await waitFor(() => !d.getElementById('choices').hidden && buttons(d).find((x) => x.textContent.includes(text)), `choice "${text}"`, 9000);
+  const b = await waitFor(() => !d.getElementById('choices').hidden && buttons(d).find((x) => x.textContent.includes(text)), `choice "${text}"`, 15000);
   b.click();
 }
 function assert(cond, msg) { if (!cond) problems.push(msg); }
 const gameBox = (d) => d.getElementById('game');
 const gameButtons = (d) => [...gameBox(d).querySelectorAll('button')];
 async function gameTap(d, text) {
-  const b = await waitFor(() => !gameBox(d).hidden && gameButtons(d).find((x) => x.textContent.trim() === text && !x.disabled), `game button "${text}"`, 6000);
+  const b = await waitFor(() => !gameBox(d).hidden && gameButtons(d).find((x) => x.textContent.trim() === text && !x.disabled), `game button "${text}"`, 15000);
   b.click();
 }
 // The four mini games.
-async function look(d) {
-  for (const t of ['The pocket watch', 'The iron rail', 'His hands']) await gameTap(d, t);
+async function look(d, items = ['The pocket watch', 'The iron rail', 'His hands']) {
+  for (const t of items) await gameTap(d, t);
   assert(gameButtons(d).filter((b) => b.disabled && !b.classList.contains('seen')).length === 3, 'Look game did not stop at three');
   await gameTap(d, 'Carry on');
 }
@@ -113,9 +113,9 @@ async function fire(d, win) {
   assert(grate().textContent === (win ? 'You have it' : 'Too late'), 'Fire game ended wrongly: ' + grate().textContent);
   await gameTap(d, 'Carry on');
 }
-async function evening(d) {
-  await pick(d, 'Continue');
-  await look(d);
+async function evening(d, items) {
+  await pick(d, 'Sit with Clara');
+  await look(d, items);
   await pick(d, 'Begin the night');
 }
 function rawTokens(d) {
@@ -206,9 +206,11 @@ function rawTokens(d) {
   assert(!d.getElementById('title-note').hidden, 'No note shown for missing voice and storage');
   assert(d.getElementById('title-voice-row').hidden, 'Voice picker shown with no voice');
   d.getElementById('btn-begin').click();
-  await pick(d, 'Continue');
-  assert(w.__game.state.scene === 'body', 'Reading mode did not advance');
-  await pick(d, 'Continue');
+  await pick(d, 'Take your godmother her shawl');
+  assert(w.__game.state.scene === 'open_varley', 'Reading mode did not advance');
+  await pick(d, 'Continue'); // to late
+  await pick(d, 'Continue'); // to the body
+  await pick(d, 'Continue'); // to the look game
   await look(d);
   await pick(d, 'Begin the night');
   await pick(d, 'Look over the drawing room'); await pick(d, 'fire grate');
@@ -246,15 +248,16 @@ function rawTokens(d) {
   await waitFor(() => played.length >= 1, 'the first recording');
   assert(played[0].file === brokenFile, 'First line not played inside the Begin tap');
   await waitFor(() => spoken.length >= 1, 'the phone voice to cover a missing recording');
-  await pick(d, 'Continue');
+  await pick(d, 'Sit with Clara');
   await look(d);
   assert(played.some((p) => p.file === fileOf('narrator', 'The watch lies open')), 'Look game line not played from its recording');
+  assert(!w.__game.state.flags.key, 'Watch key noticed without looking at the chain');
   await pick(d, 'Begin the night');
   await pick(d, 'Question Lady Fairleigh');
   await pick(d, 'What did you hear tonight');
   await waitFor(() => !gameBox(d).hidden, 'the clock game');
   assert(played.some((p) => p.file === 'knocks.mp3'), 'Knocks not played');
-  assert(played.some((p) => p.file === fileOf('honoria', 'Hear? Nothing')), 'Lady Fairleigh not played in her own recording');
+  assert(played.some((p) => p.file === fileOf('honoria', 'Nothing of note')), 'Lady Fairleigh not played in her own recording');
   await count(d, 10);
   await waitFor(() => w.__game.state.scene === 'lady_a2', 'lady_a2');
   assert(!w.__game.state.flags.counted && w.__game.state.flags.K1, 'Wrong count should still give the clue but not the flag');
@@ -280,7 +283,8 @@ function rawTokens(d) {
   await waitFor(() => w.__game.mode === 'paused', 'a blocked first recording to pause');
   d.getElementById('btn-pause').click();
   await waitFor(() => played.length >= 1, 'Play to start the recording');
-  await evening(d);
+  await evening(d, ['His watch chain', 'The candle', 'The ladder']);
+  assert(w.__game.state.flags.key, 'Looking at the watch chain did not note the missing key');
   await pick(d, 'Look over the drawing room'); await pick(d, 'fire grate');
   await fire(d, true);
   assert(w.__game.state.flags.draft_whole, 'Won fire game not recorded');

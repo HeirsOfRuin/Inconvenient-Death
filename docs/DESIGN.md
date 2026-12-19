@@ -43,3 +43,15 @@ Josh asked for a voice actor per character and mini games, not just choices.
 - **Playback.** One audio element reused for every line, first played inside the Begin tap, so phones keep allowing it. Pause keeps the place within a line. Speed applies as playback rate. A line whose file fails uses the phone voice; a blocked play pauses so the next tap continues. In phone-voice mode the Begin tap plays a silent file so the clock knocks can sound later.
 - **Puzzles.** Each is tied to a clue the follow-up already gave. Fair play is kept: the clue (flags K1 or K3) is set on entering the scene, so losing changes only a line of reaction (`counted`, `draft_whole`). Look closely is on every play; the other three sit on follow-up A of three inquiries, so most plays get two or three. Puzzles work in reading mode (the knocks show as a pulsing circle).
 - **Length.** The walker adds 12 to 20 seconds of play per puzzle. Without the notebook, plays run 14 to 17 minutes.
+
+## Version 3: a stronger plot and dialogue (Dec 19)
+
+Josh asked to build the plot up and improve the dialogue.
+
+- **Dinner, not a cast list.** The cast is now introduced in a scene: Lord Varley needles each suspect at the table (Lady Fairleigh's candles and debts, Dr. Rowe's "Oxford complaint", Gideon's "fine hand, so very like mine" and Monday's solicitor), so every motive is planted before the death.
+- **A first choice before the death.** Sit with Clara (she is meeting the Captain at midnight; Varley looked at his cousin when he mentioned the solicitor) or take Lady Fairleigh her shawl (Varley at the library door at a quarter to eleven, winding his watch with a little gold key).
+- **The killer acts during the night.** At one o'clock Gideon steers you toward the hostess; at two he produces her unfinished letter ("If you press this matter of Clara, you will leave me no choice") from the morning room grate and reads it to the house; at three Clara begs you to find the truth. Every play gets these beats, between inquiries.
+- **The watch key.** Key-wound watches need their key to set the hands. Varley's key is missing from his chain (look game item, or Dr. Rowe's body follow-up). In Case closed it becomes the last move: "Would you turn out your waistcoat pocket?" In the wrong endings, Gideon is later seen wearing it.
+- **A showdown.** Case closed is now a back-and-forth: Gideon answers each point and you answer him, ending on his attempt to hang Lady Fairleigh in his place.
+- **Dialogue.** Each voice sharpened: Lady Fairleigh dry and proud, the Captain plain and naval, Dr. Rowe over-explaining, Gideon epigrammatic and deflecting.
+- **Length.** Plays are now timed from the actual recordings (tools/line-seconds.json). Target widened to 14 to 18 minutes.

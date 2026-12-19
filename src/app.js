@@ -234,7 +234,7 @@
   function partLabel() {
     const id = state.scene;
     if (S.scenes[id].ending) return 'The end';
-    if (['opening', 'body', 'body_look', 'body2'].includes(id)) return 'The evening';
+    if (['opening', 'open_clara', 'open_varley', 'late', 'body', 'body_look', 'body2'].includes(id)) return 'The evening';
     if (['dawn', 'accuse', 'notebook'].includes(id)) return 'Dawn';
     const n = state.done.length;
     return 'The night \u00b7 inquiry ' + Math.min(4, Math.max(1, n || 1)) + ' of 4';
@@ -461,6 +461,7 @@
     // Look closely: tap a few things; each tells you something.
     function look() {
       let seen = 0;
+      const noticed = [];
       const tally = el('p', 'tally', '0 of ' + g.picks);
       const grid = el('div', 'game-grid');
       box.insertBefore(tally, null);
@@ -476,8 +477,9 @@
           tally.textContent = seen + ' of ' + g.picks;
           const last = seen >= g.picks;
           if (last) buttons.forEach((x) => (x.disabled = true));
+          (it.sets || []).forEach((f) => noticed.push(f));
           say(it.line[0], it.line[1], null);
-          if (last) carryOn(win);
+          if (last) carryOn({ ...win, sets: win.sets.concat(noticed) });
         });
         grid.appendChild(b);
         return b;

@@ -2,33 +2,47 @@
 //   node tools/walk.mjs
 // Proves: every scene and ending is reachable, no dead ends, every flag that is
 // set is read somewhere (and the reverse), the full solution is reachable, and
-// each complete play lands inside the target length.
+// each complete play lands inside the target length (timed from the recordings where they exist).
 import { createRequire } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const STORY = require('../src/story.js');
 const E = require('../src/engine.js');
 
 const WPM = 150; // average speaking rate the plan uses
 const RATE = 0.95; // the game's default speed setting
-const MIN_MIN = 13, MAX_MIN = 17;
+const MIN_MIN = 14, MAX_MIN = 18; // widened from 13-17 when the plot was built up (Dec 19)
 // Seconds a player spends in each mini game beyond its spoken lines (tapping, listening).
 const GAME_SECONDS = { look: 15, count: 12, order: 15, timing: 20 }; // target per play, at the default speed, without the notebook
+
+// Real listening time per recorded line (made by tools/render_voices.py). Lines without a
+// recording fall back to WPM at the default speed.
+const SECS_FILE = new URL('./line-seconds.json', import.meta.url);
+const SECS = existsSync(SECS_FILE) ? JSON.parse(readFileSync(SECS_FILE, 'utf8')) : {};
+const LINE_GAP = 0.35; // the page's pause between lines, plus loading
+let recorded = 0, estimated = 0;
+function lineSeconds(speaker, text) {
+  const k = speaker + '|' + text;
+  if (SECS[k] != null) { recorded++; return SECS[k] + LINE_GAP; }
+  estimated++;
+  return (E.words(E.spoken(STORY, text)) / (WPM * RATE)) * 60 + LINE_GAP;
+}
 
 const problems = [];
 const seenScenes = new Set();
 const endings = {};
 const plays = []; // {minutes, notebook, ending, choices}
 
-function sceneWords(state) {
-  let n = E.lines(STORY, state).reduce((n, l) => n + E.words(E.spoken(STORY, l.text)), 0);
+function sceneSeconds(state) {
+  let n = E.lines(STORY, state).reduce((n, l) => n + lineSeconds(l.speaker, l.text), 0);
   const g = STORY.scenes[state.scene].game;
   if (g) {
     if (!GAME_SECONDS[g.type]) problems.push('Unknown game type ' + g.type);
-    n += (GAME_SECONDS[g.type] / 60) * WPM * RATE; // game time, counted as words-equivalent
-    // Words spoken inside the game
-    if (g.type === 'look') n += g.items.slice(0, g.picks).reduce((m, it) => m + E.words(it.line[1]), 0);
-    if (g.type === 'order') n += E.words(g.pieces.join(' ')) + E.words(g.whole[1]);
-    if (g.type === 'timing') n += g.need * E.words(g.hit[1]) + E.words(g.miss[1]);
+    n += GAME_SECONDS[g.type]; // tapping and thinking
+    // Lines spoken inside the game
+    if (g.type === 'look') n += (g.items.reduce((m, it) => m + lineSeconds(it.line[0], it.line[1]), 0) / g.items.length) * g.picks;
+    if (g.type === 'order') n += lineSeconds(g.whole[0], g.whole[1]);
+    if (g.type === 'timing') n += g.need * lineSeconds(g.hit[0], g.hit[1]) + lineSeconds(g.miss[0], g.miss[1]);
   }
   return n;
 }
@@ -43,11 +57,11 @@ function walk(state, words, taps, visited, notebook, guard = 0, games = 0) {
     if (!STORY.speakers[l.speaker]) problems.push(`Unknown speaker ${l.speaker} in ${state.scene}`);
     if (!l.text.trim()) problems.push('Empty line in ' + state.scene);
   }
-  words += sceneWords(state);
+  words += sceneSeconds(state); // seconds, despite the name
   const ending = E.endingOf(STORY, state);
   if (ending) {
     endings[ending.id] = (endings[ending.id] || 0) + 1;
-    const minutes = words / (WPM * RATE);
+    const minutes = words / 60;
     plays.push({ minutes, notebook, ending: ending.id, taps, flags: state.flags, games });
     return;
   }
@@ -77,6 +91,8 @@ const setF = new Set(), readF = new Set();
 for (const s of Object.values(STORY.scenes)) {
   (s.sets || []).forEach((f) => setF.add(f));
   if (s.game) (s.game.winSets || []).forEach((f) => setF.add(f));
+  if (s.game) (s.game.items || []).forEach((it) => (it.sets || []).forEach((f) => setF.add(f)));
+  if (s.hub) s.hub.linesByCount.flat().forEach((l) => { if (l[2]) [...(l[2].if || []), ...(l[2].not || [])].forEach((f) => readF.add(f)); });
   (s.lines || []).forEach((l) => { if (l[2]) [...(l[2].if || []), ...(l[2].not || [])].forEach((f) => readF.add(f)); });
   (s.choices || []).forEach((c) => [...(c.if || []), ...(c.not || [])].forEach((f) => readF.add(f)));
   (s.branch || []).forEach((b) => (b.if || []).forEach((f) => readF.add(f)));
@@ -105,11 +121,12 @@ for (const e of STORY.endings) {
   console.log(`  ${e.name.padEnd(28)} ${fmt(s)}`);
 }
 const taps = plain.map((p) => p.taps);
-console.log('Choices per play (no notebook):', Math.min(...taps), 'to', Math.max(...taps));
+console.log('Choices per play (no notebook):', taps.reduce((a, b) => Math.min(a, b)), "to", taps.reduce((a, b) => Math.max(a, b)));
 const totalWords = Object.values(STORY.scenes).flatMap((s) => s.lines || (s.hub ? s.hub.linesByCount.flat() : [])).reduce((n, l) => n + E.words(l[1]), 0);
 const games = plain.map((p) => p.games);
-console.log('Mini games per play (no notebook):', Math.min(...games), 'to', Math.max(...games));
+console.log('Mini games per play (no notebook):', games.reduce((a, b) => Math.min(a, b)), "to", games.reduce((a, b) => Math.max(a, b)));
 console.log('Words written in total:', totalWords);
+console.log('Timing from:', Object.keys(SECS).length ? 'the cast\'s recordings (' + Math.round(100 * recorded / (recorded + estimated)) + '% of lines)' : 'word counts at ' + WPM + ' wpm');
 
 const s = stats(plain);
 if (s.min < MIN_MIN || s.max > MAX_MIN) problems.push(`Plays run ${s.min.toFixed(1)} to ${s.max.toFixed(1)} min; target ${MIN_MIN} to ${MAX_MIN}`);

@@ -1,8 +1,8 @@
 # A Most Inconvenient Death
 
-A 15-minute Regency audio mystery for the phone browser. Mayfair, May 1813: a viscount lies dead at the foot of the library ladder, and the player, Miss Ashdown, has until dawn to find out why.
+A 15-to-18-minute Regency audio mystery for the phone browser. Mayfair, May 1813: a viscount lies dead at the foot of the library ladder, and the player, Miss Ashdown, has until dawn to find out why.
 
-A recorded cast reads each scene, one voice per character, then two to four buttons appear. Four inquiries out of six, four short puzzles that hand over clues, one accusation, five endings. No account, no ads, no tracking, nothing sent anywhere: one HTML file and a folder of recordings.
+A recorded cast reads each scene, one voice per character, then two to four buttons appear. A choice at dinner, four inquiries out of six, four short puzzles that hand over clues, one accusation, five endings. No account, no ads, no tracking, nothing sent anywhere: one HTML file and a folder of recordings.
 
 The puzzles:
 - **Look closely** (every play): tap three of six things at the body; each tells you something.
@@ -38,7 +38,7 @@ python3 tools/render_voices.py /tmp/lines.json /path/to/piper-voices
 
 Only new or changed lines are recorded. The cast (which Piper voice plays whom, and how fast) is at the top of `tools/render_voices.py`.
 
-- `tools/walk.mjs` walks all 81,408 possible plays (each puzzle won or lost): every scene and ending reachable, no dead ends, every story flag both set and read, Case closed only with all three key facts, and each play 13 to 17 minutes at the default speed.
+- `tools/walk.mjs` walks all 325,632 possible plays (each puzzle won or lost): every scene and ending reachable, no dead ends, every story flag both set and read, Case closed only with all three key facts, and each play 14 to 18 minutes, timed from the cast's recordings (`tools/line-seconds.json`, written by `render_voices.py`).
 - `tools/smoke.mjs` plays the built page in a simulated browser with a stand-in audio player and voice: the cast, a missing recording, a phone that blocks the first recording, pause mid-line, all four puzzles won and lost, the solved route, pause, skip, replay, save and continue, a thin case, reading mode, blocked storage, and a voice that never reports it finished. It does not check layout; play it on a phone.
 
 ## Files
